@@ -1,0 +1,10 @@
+xray:
+  host: "127.0.0.1"
+  port: 10085
+  inbound_tag: "proxy"
+  domain: "example.com"
+
+db: "./db.sqlite"
+
+service:
+  refresh_time: 15  # seconds between usage sync and expiry checks

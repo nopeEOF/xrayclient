@@ -1,0 +1,25 @@
+#!/bin/bash
+  ./xrayclient user add-vmess -e ayza -u 9c83057e-c300-4d8e-8bc9-97ab37ebc5d4 -t 10 -d 350
+  ./xrayclient user add-vmess -e mmd-shah -u 439eaf16-aa7b-403b-9111-f937db642a43 -t 10 -d 350
+  ./xrayclient user add-vmess -e ksagam -u 3ec821bf-67d3-4d67-bd88-b73496d93eae -t 10 -d 350
+  ./xrayclient user add-vmess -e mehrab -u 24751099-5236-4c7e-a26f-caf68eb9c815 -t 10 -d 350
+  ./xrayclient user add-vmess -e abol -u 43b2f283-8dd1-400c-8ac5-9ccc8e01d7fc -t 10 -d 350
+  ./xrayclient user add-vmess -e amoz -u 26da1ec1-1153-4cec-847e-cef3f4faf10a -t 10 -d 350
+  ./xrayclient user add-vmess -e aqsia -u 3e1aa07c-2b59-4a89-bdcc-cc6c281d2cee -t 10 -d 350
+  ./xrayclient user add-vmess -e mehti -u 67bbc6d4-9815-49f9-bedc-ada9f72cbb48 -t 10 -d 350
+  ./xrayclient user add-vmess -e tohid -u e30e2d54-152f-4dc2-878e-29a52e69addb -t 10 -d 350
+  ./xrayclient user add-vmess -e shateri -u 32655bc0-e944-4f29-a835-ac189e57e062 -t 10 -d 350
+  ./xrayclient user add-vmess -e erfan -u 5a7ca43f-93e5-4be0-8a94-74b3121366e7 -t 10 -d 350
+  ./xrayclient user add-vmess -e hadi -u e6194ccd-7ffa-4079-86d8-e0d9bd395edd -t 10 -d 350
+  ./xrayclient user add-vmess -e mmdroh -u 3ff6d4b1-dab6-4775-9352-34688046b4b2 -t 10 -d 350
+  ./xrayclient user add-vmess -e fater -u 2f798b1e-e874-408f-b5f0-8c78f186176c -t 10 -d 351
+  ./xrayclient user add-vmess -e tine -u 748dbd7c-7dde-43cf-9081-a74d3d8bf78a -t 10 -d 351
+  ./xrayclient user add-vmess -e sobhan -u 94fdc2f8-40c3-4528-b940-e0d27093e6cd -t 10 -d 351
+  ./xrayclient user add-vmess -e khahar -u 98ead4cd-4fbf-44cb-8112-6afa9a1d01d5 -t 10 -d 351
+  ./xrayclient user add-vmess -e melodi -u 8cee7915-f676-4c62-85ba-706786952abe -t 10 -d 351
+  ./xrayclient user add-vmess -e mehrab-2 -u 38bf655d-dbdb-4b99-818d-107d9aa44eeb -t 10 -d 351
+  ./xrayclient user add-vmess -e amir -u 689f3705-30f9-4fa1-a62e-ed0ac4d51aa2 -t 10 -d 351
+  ./xrayclient user add-vmess -e iman -u 27cefe1c-912e-45d9-90cd-97e2da7f1d60 -t 10 -d 356
+  ./xrayclient user add-vmess -e erfan-2 -u 0bff4262-df2b-46cb-ba8c-e9351492b1f2 -t 10 -d 357
+  ./xrayclient user add-vmess -e verza -u 8cc8250d-daca-4f2c-9888-2dd6f32a9a0e -t 10 -d 359
+  ./xrayclient user add-vmess -e pedar -u 63c70391-6477-49db-8ae5-ea81873f069d -t 10 -d 364
