@@ -6,3 +6,4 @@ internal/
 *.go
 go.mod
 go.sum
+xrayclient
