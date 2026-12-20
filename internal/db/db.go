@@ -65,6 +65,10 @@ func (d *DB) SetActive(email string, active bool) error {
 	return d.conn.Model(&User{}).Where("email = ?", email).Update("active", active).Error
 }
 
+func (d *DB) UpdateUUID(email, uuid string) error {
+	return d.conn.Model(&User{}).Where("email = ?", email).Update("uuid", uuid).Error
+}
+
 func (d *DB) SetTraffic(email string, traffic int64) error {
 	return d.conn.Model(&User{}).Where("email = ?", email).Update("traffic", traffic).Error
 }

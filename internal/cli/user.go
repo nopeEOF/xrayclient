@@ -3,6 +3,8 @@ package cli
 import (
 	"bufio"
 	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -225,6 +227,77 @@ var listUsersCmd = &cobra.Command{
 			)
 		}
 		return w.Flush()
+	},
+}
+
+var getUUIDCmd = &cobra.Command{
+	Use: "uuid", Short: "Show a user's UUID",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		email, _ := cmd.Flags().GetString("email")
+		u, err := database.GetUser(email)
+		if err != nil {
+			return fmt.Errorf("user not found: %w", err)
+		}
+		if u.Protocol != "vmess" && u.Protocol != "vless" {
+			return fmt.Errorf("%s user has no UUID (protocol: %s)", email, u.Protocol)
+		}
+		fmt.Println(u.UUID)
+		return nil
+	},
+}
+
+var userConfigCmd = &cobra.Command{
+	Use: "config", Short: "Generate a VMess share link",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		email, _ := cmd.Flags().GetString("email")
+		u, err := database.GetUser(email)
+		if err != nil {
+			return fmt.Errorf("user not found: %w", err)
+		}
+		if u.Protocol != "vmess" {
+			return fmt.Errorf("config only supports vmess users")
+		}
+		profile := map[string]string{
+			"add": cfg.Xray.Domain, "aid": "0", "alpn": "", "fp": "", "host": cfg.Xray.Domain,
+			"id": u.UUID, "insecure": "0", "net": "ws", "path": "/BIMN98poQAZ", "pcs": "",
+			"port": "443", "ps": email, "scy": "aes-128-gcm", "sni": cfg.Xray.Domain,
+			"tls": "tls", "type": "", "v": "2", "vcn": "",
+		}
+		data, err := json.Marshal(profile)
+		if err != nil {
+			return fmt.Errorf("encode config: %w", err)
+		}
+		fmt.Printf("vmess://%s\n", base64.RawStdEncoding.EncodeToString(data))
+		return nil
+	},
+}
+
+var resetUUIDCmd = &cobra.Command{
+	Use: "reset-uuid", Short: "Generate and apply a new VMess UUID",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		email, _ := cmd.Flags().GetString("email")
+		u, err := database.GetUser(email)
+		if err != nil {
+			return fmt.Errorf("user not found: %w", err)
+		}
+		if u.Protocol != "vmess" {
+			return fmt.Errorf("reset-uuid only supports vmess users")
+		}
+		if !u.Active {
+			return fmt.Errorf("user is inactive; activate it before resetting the UUID")
+		}
+		newID := newUUID()
+		if err := client.RemoveUser(cfg.Xray.InboundTag, email); err != nil && !xrayclient.IsNotFound(err) {
+			return fmt.Errorf("remove old user from xray: %w", err)
+		}
+		if err := client.AddVMessUser(cfg.Xray.InboundTag, email, 0, xrayclient.VMESSConfig{UserID: newID, Security: parseSecurityType(u.Security)}); err != nil {
+			return fmt.Errorf("add new user to xray: %w", err)
+		}
+		if err := database.UpdateUUID(email, newID); err != nil {
+			return fmt.Errorf("update database (new UUID is active in xray): %w", err)
+		}
+		fmt.Printf("new uuid: %s\n", newID)
+		return nil
 	},
 }
 
@@ -462,7 +535,13 @@ func init() {
 	deactivateUserCmd.Flags().StringP("email", "e", "", "user email (required)")
 	deactivateUserCmd.MarkFlagRequired("email")
 
-	userCmd.AddCommand(addVMessCmd, addVLESSCmd, addTrojanCmd, deleteUserCmd, userUsageCmd, listUsersCmd, setTrafficCmd, setExpiryCmd, resetTrafficCmd, resetTrafficBulkCmd, activateUserCmd, deactivateUserCmd)
+	getUUIDCmd.Flags().StringP("email", "e", "", "user email (required)")
+	getUUIDCmd.MarkFlagRequired("email")
+	resetUUIDCmd.Flags().StringP("email", "e", "", "user email (required)")
+	resetUUIDCmd.MarkFlagRequired("email")
+	userConfigCmd.Flags().StringP("email", "e", "", "user email (required)")
+	userConfigCmd.MarkFlagRequired("email")
+	userCmd.AddCommand(addVMessCmd, addVLESSCmd, addTrojanCmd, deleteUserCmd, userUsageCmd, listUsersCmd, getUUIDCmd, resetUUIDCmd, userConfigCmd, setTrafficCmd, setExpiryCmd, resetTrafficCmd, resetTrafficBulkCmd, activateUserCmd, deactivateUserCmd)
 }
 
 // ── helpers ────────────────────────────────────────────────────────────────
