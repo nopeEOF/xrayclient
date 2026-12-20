@@ -3,6 +3,8 @@ package cli
 import (
 	"bufio"
 	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -240,6 +242,32 @@ var getUUIDCmd = &cobra.Command{
 			return fmt.Errorf("%s user has no UUID (protocol: %s)", email, u.Protocol)
 		}
 		fmt.Println(u.UUID)
+		return nil
+	},
+}
+
+var userConfigCmd = &cobra.Command{
+	Use: "config", Short: "Generate a VMess share link",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		email, _ := cmd.Flags().GetString("email")
+		u, err := database.GetUser(email)
+		if err != nil {
+			return fmt.Errorf("user not found: %w", err)
+		}
+		if u.Protocol != "vmess" {
+			return fmt.Errorf("config only supports vmess users")
+		}
+		profile := map[string]string{
+			"add": cfg.Xray.Domain, "aid": "0", "alpn": "", "fp": "", "host": cfg.Xray.Domain,
+			"id": u.UUID, "insecure": "0", "net": "ws", "path": "/BIMN98poQAZ", "pcs": "",
+			"port": "443", "ps": email, "scy": "aes-128-gcm", "sni": cfg.Xray.Domain,
+			"tls": "tls", "type": "", "v": "2", "vcn": "",
+		}
+		data, err := json.Marshal(profile)
+		if err != nil {
+			return fmt.Errorf("encode config: %w", err)
+		}
+		fmt.Printf("vmess://%s\n", base64.RawStdEncoding.EncodeToString(data))
 		return nil
 	},
 }
@@ -511,7 +539,9 @@ func init() {
 	getUUIDCmd.MarkFlagRequired("email")
 	resetUUIDCmd.Flags().StringP("email", "e", "", "user email (required)")
 	resetUUIDCmd.MarkFlagRequired("email")
-	userCmd.AddCommand(addVMessCmd, addVLESSCmd, addTrojanCmd, deleteUserCmd, userUsageCmd, listUsersCmd, getUUIDCmd, resetUUIDCmd, setTrafficCmd, setExpiryCmd, resetTrafficCmd, resetTrafficBulkCmd, activateUserCmd, deactivateUserCmd)
+	userConfigCmd.Flags().StringP("email", "e", "", "user email (required)")
+	userConfigCmd.MarkFlagRequired("email")
+	userCmd.AddCommand(addVMessCmd, addVLESSCmd, addTrojanCmd, deleteUserCmd, userUsageCmd, listUsersCmd, getUUIDCmd, resetUUIDCmd, userConfigCmd, setTrafficCmd, setExpiryCmd, resetTrafficCmd, resetTrafficBulkCmd, activateUserCmd, deactivateUserCmd)
 }
 
 // ── helpers ────────────────────────────────────────────────────────────────
